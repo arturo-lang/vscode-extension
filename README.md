@@ -65,6 +65,39 @@ You can find these in the Command Palette (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd
 - From the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=drkameleon.arturo).
 - From source: clone the repo, run `npm install`, then `npm run compile`. Launch the extension host with <kbd>F5</kbd>. See [docs/Setup.md](docs/Setup.md) for full contributor setup.
 
+## ArtSP development
+
+### Test ArtSP in VS Code
+
+Keep the `extension/` and `artsp/` checkouts next to each other. Install Arturo
+0.11.1 in the same Linux or WSL environment that runs the VS Code extension
+host.
+
+1. Open the `extension/` directory as the VS Code workspace. Run `npm ci` and
+   `npm run compile` from that directory.
+2. Press **F5** with the **Extension** launch configuration selected. It adds the
+   sibling `artsp/bin` directory to the Development Host's `PATH`.
+3. Open an Arturo file in the **Extension Development Host**. Hover over
+   `append`. Type `function.` and press **Ctrl+Space** to check for `inline`,
+   `memoize`, `import`, and `export`. Add `price: 100` and trigger completion on
+   the next line to check for `price`.
+
+If you launch with `code --extensionDevelopmentPath="$(pwd)"` instead, run it
+from `extension/` and set the executable in the Development Host's User
+settings. In WSL, use **Preferences: Open Remote Settings (JSON)**. For a
+checkout at `/home/rickd/projects/libs/arturo/lsp`, the setting is:
+
+```json
+{
+  "arturo.languageServer.executable": "/home/rickd/projects/libs/arturo/lsp/artsp/bin/artsp"
+}
+```
+
+Run **Developer: Reload Window** in the Development Host after changing the
+setting or rebuilding the client. If activation reports a missing
+`out/extension` module, compile the extension first. If **View → Output → ArtSP**
+shows `spawn artsp ENOENT`, check the launch configuration or executable setting.
+
 ## Contributing
 
 PRs and Issues are welcome. 
