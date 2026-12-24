@@ -9,6 +9,9 @@
             "name": "Extension",
             "type": "extensionHost",
             "request": "launch",
+            "env": {
+                "PATH": "${workspaceFolder}/../artsp/bin:${env:PATH}"
+            },
             "args": [
                 "--extensionDevelopmentPath=${workspaceFolder}"
             ]
