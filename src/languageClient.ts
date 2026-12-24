@@ -1,5 +1,6 @@
 import * as vscode from "vscode"
 import { LanguageClient, TransportKind } from "vscode-languageclient/node"
+import { artspExecutable } from "./commands/helper/artsp"
 
 const languages = ["art", "art-test", "art-config"]
 let client: LanguageClient | undefined
@@ -7,10 +8,10 @@ let client: LanguageClient | undefined
 export async function startLanguageClient(context: vscode.ExtensionContext): Promise<void> {
     const outputChannel = vscode.window.createOutputChannel("ArtSP")
     context.subscriptions.push(outputChannel)
-    const command = vscode.workspace.getConfiguration("arturo.languageServer")
-        .get<string>("executable") || "artsp"
+    const override = vscode.workspace.getConfiguration("arturo.languageServer").get<string>("executable")
+    const executable = artspExecutable(override)
     client = new LanguageClient("artsp", "ArtSP", {
-        command,
+        ...executable,
         transport: TransportKind.stdio,
         options: { cwd: context.extensionPath },
     }, {

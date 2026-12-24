@@ -188,8 +188,8 @@
         "arturo.languageServer.executable": {
           "type": "string",
           "scope": "machine",
-          "default": "artsp",
-          "description": "ArtSP executable on PATH or an absolute path."
+          "default": "",
+          "description": "Override the installed ArtSP 0.1.0 launcher with a command on PATH or an absolute path."
         }
       }
     }

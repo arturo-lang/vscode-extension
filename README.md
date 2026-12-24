@@ -65,6 +65,19 @@ You can find these in the Command Palette (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd
 - From the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=drkameleon.arturo).
 - From source: clone the repo, run `npm install`, then `npm run compile`. Launch the extension host with <kbd>F5</kbd>. See [docs/Setup.md](docs/Setup.md) for full contributor setup.
 
+## ArtSP language server
+
+Install ArtSP v0.1.0 in the Linux or WSL environment that runs the VS Code
+extension host. It requires Arturo 0.11.1.
+
+```sh
+arturo -p install artsp 0.1.0
+```
+
+Reload VS Code after installing. With the default settings, the extension uses
+the v0.1.0 launcher from Arturo's package cache and falls back to `artsp` on
+`PATH`. Set `arturo.languageServer.executable` to use a different launcher.
+
 ## ArtSP development
 
 ### Test ArtSP in VS Code
@@ -76,7 +89,9 @@ host.
 1. Open the `extension/` directory as the VS Code workspace. Run `npm ci` and
    `npm run compile` from that directory.
 2. Press **F5** with the **Extension** launch configuration selected. It adds the
-   sibling `artsp/bin` directory to the Development Host's `PATH`.
+   sibling `artsp/bin` directory to the Development Host's `PATH`. If you also
+   have v0.1.0 installed, set `arturo.languageServer.executable` to the checkout
+   launcher shown below when testing changes to the server.
 3. Open an Arturo file in the **Extension Development Host**. Hover over
    `append`. Type `function.` and press **Ctrl+Space** to check for `inline`,
    `memoize`, `import`, and `export`. Add `price: 100` and trigger completion on
