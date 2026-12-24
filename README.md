@@ -67,15 +67,15 @@ You can find these in the Command Palette (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd
 
 ## ArtSP language server
 
-Install ArtSP v0.1.0 in the Linux or WSL environment that runs the VS Code
+Install ArtSP v0.1.1 in the Linux or WSL environment that runs the VS Code
 extension host. It requires Arturo 0.11.1.
 
 ```sh
-arturo -p install artsp 0.1.0
+arturo -p install artsp 0.1.1
 ```
 
 Reload VS Code after installing. With the default settings, the extension uses
-the v0.1.0 launcher from Arturo's package cache and falls back to `artsp` on
+the v0.1.1 launcher from Arturo's package cache and falls back to `artsp` on
 `PATH`. Set `arturo.languageServer.executable` to use a different launcher.
 
 ## ArtSP development
@@ -90,7 +90,7 @@ host.
    `npm run compile` from that directory.
 2. Press **F5** with the **Extension** launch configuration selected. It adds the
    sibling `artsp/bin` directory to the Development Host's `PATH`. If you also
-   have v0.1.0 installed, set `arturo.languageServer.executable` to the checkout
+   have v0.1.1 installed, set `arturo.languageServer.executable` to the checkout
    launcher shown below when testing changes to the server.
 3. Open an Arturo file in the **Extension Development Host**. Hover over
    `append`. Type `function.` and press **Ctrl+Space** to check for `inline`,
