@@ -1,3 +1,4 @@
+import { startLanguageClient, stopLanguageClient } from "./languageClient"
 import { command, Context } from "./helper"
 
 import { bundleFile, openRepl, runCurrentFile, runFile } from "./commands/runtime"
@@ -20,11 +21,11 @@ export const activate = (context: Context) => {
 
     command(context, "arturo.meta.report-issue", reportIssue)
     command(context, "arturo.meta.open-docs", openDocs)
+    void startLanguageClient(context)
     
 }
 
 /** Deactivate the Arturo VS Code extension.
  * 
- *  Since there is no cleanup needed, this function is empty.
  */
-export const deactivate = () => {}
+export const deactivate = stopLanguageClient
