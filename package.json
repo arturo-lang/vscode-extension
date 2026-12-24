@@ -7,10 +7,12 @@
   "repository": "https://github.com/arturo-lang/vscode-extension",
   "icon": "icons/gray.png",
   "engines": {
-    "vscode": "^1.52.0"
+    "vscode": "^1.82.0"
   },
   "activationEvents": [
     "onLanguage:art",
+    "onLanguage:art-test",
+    "onLanguage:art-config",
     "onCommand:arturo.runtime.repl",
     "onCommand:arturo.runtime.run",
     "onCommand:arturo.runtime.run-current",
@@ -179,7 +181,18 @@
         "language": "art",
         "path": "./snippets/types.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "ArtSP",
+      "properties": {
+        "arturo.languageServer.executable": {
+          "type": "string",
+          "scope": "machine",
+          "default": "artsp",
+          "description": "ArtSP executable on PATH or an absolute path."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -189,10 +202,13 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.30",
-    "@types/vscode": "^1.51.0",
+    "@types/vscode": "1.82.0",
     "@typescript-eslint/eslint-plugin": "^8.67.0",
     "@typescript-eslint/parser": "^8.67.0",
     "eslint": "^10.9.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
   }
 }
