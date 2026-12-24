@@ -11,7 +11,6 @@ export async function startLanguageClient(context: vscode.ExtensionContext): Pro
         .get<string>("executable") || "artsp"
     client = new LanguageClient("artsp", "ArtSP", {
         command,
-        args: ["--stdio"],
         transport: TransportKind.stdio,
         options: { cwd: context.extensionPath },
     }, {
