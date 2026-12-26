@@ -189,13 +189,14 @@
           "type": "string",
           "scope": "machine",
           "default": "",
-          "description": "Override the installed ArtSP 0.1.1 launcher with a command on PATH or an absolute path."
+          "description": "Override the installed ArtSP 0.3.0 launcher with a command on PATH or an absolute path."
         }
       }
     }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
+    "dev": "code --extensionDevelopmentPath=${PWD}",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "eslint -c .eslintrc.js --ext .ts ./src"
