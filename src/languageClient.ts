@@ -12,16 +12,30 @@ const runArturo = promisify(execFile)
 const packageName = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
 const packageVersion = /^\d{1,9}(?:\.\d{1,9}){2}(?:-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$/
 
+async function latestPackageVersion(name: string): Promise<string> {
+    const response = await fetch("https://" + name + ".pkgr.art/spec", {
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+    })
+    if (!response.ok) throw new Error("Registry returned HTTP " + response.status)
+    const spec = await response.text()
+    const version = /^version:[ \t]*([^\s]+)[ \t]*\r?$/m.exec(spec)?.[1]
+    if (!version || !packageVersion.test(version)) throw new Error("Registry spec has no valid version")
+    return version
+}
+
 function registerPackageInstall(output: vscode.OutputChannel, cwd: string): vscode.Disposable {
     let installing = false
-    return vscode.commands.registerCommand("arturo.package.installFromArtSP", async (name: unknown, version: unknown) => {
+    return vscode.commands.registerCommand("arturo.package.installFromArtSP", async (name: unknown, version: unknown, latest?: unknown) => {
         if (typeof name !== "string" || !packageName.test(name) || name.trim() !== name) return
         if (version !== null && (typeof version !== "string" || !packageVersion.test(version) || version.trim() !== version)) return
+        if (latest !== undefined && (latest !== true || version !== null ||
+            !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(name))) return
         if (installing) return
 
         const args = ["--package", "install", name]
         if (typeof version === "string") args.push(version)
-        const label = args.slice(2).join(" ")
+        const label = latest === true ? name + " (latest)" : args.slice(2).join(" ")
         installing = true
         try {
             const choice = await vscode.window.showInformationMessage(
@@ -33,6 +47,7 @@ function registerPackageInstall(output: vscode.OutputChannel, cwd: string): vsco
             await vscode.window.withProgress(
                 { location: vscode.ProgressLocation.Notification, title: `Installing Arturo package ${label}` },
                 async () => {
+                    if (latest === true) args.push(await latestPackageVersion(name))
                     const { stdout, stderr } = await runArturo("arturo", args, { cwd })
                     output.append(stdout)
                     output.append(stderr)
@@ -61,7 +76,7 @@ export async function startLanguageClient(context: vscode.ExtensionContext): Pro
         documentSelector: languages.flatMap(language =>
             ["file", "untitled"].map(scheme => ({ language, scheme }))),
         outputChannel,
-        initializationOptions: { packageInstallQuickFix: true },
+        initializationOptions: { packageInstallQuickFix: true, packageLatestQuickFix: true },
     })
     try {
         await client.start()
