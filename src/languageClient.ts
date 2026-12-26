@@ -2,7 +2,7 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 
 import * as vscode from "vscode"
-import { LanguageClient, TransportKind } from "vscode-languageclient/node"
+import { LanguageClient, Position, TransportKind, type TextEdit } from "vscode-languageclient/node"
 import { artspExecutable } from "./commands/helper/artsp"
 
 const languages = ["art", "art-test", "art-config"]
@@ -24,35 +24,73 @@ async function latestPackageVersion(name: string): Promise<string> {
     return version
 }
 
+type PackagePinTarget = {
+    uri: string
+    version: number
+    position: Position
+}
+
+function isPackagePinTarget(value: unknown): value is PackagePinTarget {
+    if (typeof value !== "object" || value === null) return false
+    const target = value as Partial<PackagePinTarget>
+    return typeof target.uri === "string" && Number.isInteger(target.version) && Position.is(target.position)
+}
+
+async function pinInstalledVersion(target: PackagePinTarget, name: string, version: string): Promise<boolean> {
+    const activeClient = client
+    if (!activeClient?.isRunning()) return false
+    const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === target.uri)
+    if (!document || document.version !== target.version) return false
+
+    const edit = await activeClient.sendRequest<TextEdit | null>("artsp/pinInstalledPackage", {
+        ...target, name, packageVersion: version,
+    })
+    if (!edit || document.isClosed || document.version !== target.version) return false
+    const change = activeClient.protocol2CodeConverter.asTextEdit(edit)
+    const workspaceEdit = new vscode.WorkspaceEdit()
+    workspaceEdit.replace(document.uri, change.range, change.newText)
+    return vscode.workspace.applyEdit(workspaceEdit)
+}
+
 function registerPackageInstall(output: vscode.OutputChannel, cwd: string): vscode.Disposable {
     let installing = false
-    return vscode.commands.registerCommand("arturo.package.installFromArtSP", async (name: unknown, version: unknown, latest?: unknown) => {
+    return vscode.commands.registerCommand("arturo.package.installFromArtSP", async (name: unknown, version: unknown, latest?: unknown, pin?: unknown) => {
         if (typeof name !== "string" || !packageName.test(name) || name.trim() !== name) return
         if (version !== null && (typeof version !== "string" || !packageVersion.test(version) || version.trim() !== version)) return
         if (latest !== undefined && (latest !== true || version !== null ||
             !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(name))) return
+        if (pin !== undefined && (latest !== true || !isPackagePinTarget(pin))) return
         if (installing) return
 
-        const args = ["--package", "install", name]
-        if (typeof version === "string") args.push(version)
-        const label = latest === true ? name + " (latest)" : args.slice(2).join(" ")
+        const label = latest === true ? name + " (latest)" : [name, version].filter(Boolean).join(" ")
         installing = true
         try {
             const choice = await vscode.window.showInformationMessage(
                 `Install Arturo package ${label}?`,
                 { modal: true },
-                "Install",
+                pin === undefined ? "Install" : "Install and Pin",
             )
-            if (choice !== "Install") return
-            await vscode.window.withProgress(
+            if (choice !== (pin === undefined ? "Install" : "Install and Pin")) return
+            const installedVersion = await vscode.window.withProgress(
                 { location: vscode.ProgressLocation.Notification, title: `Installing Arturo package ${label}` },
                 async () => {
-                    if (latest === true) args.push(await latestPackageVersion(name))
-                    const { stdout, stderr } = await runArturo("arturo", args, { cwd })
+                    const selectedVersion = latest === true ? await latestPackageVersion(name) : version
+                    const installArgs = typeof selectedVersion === "string"
+                        ? ["--package", "install", name, selectedVersion]
+                        : ["--package", "install", name]
+                    const { stdout, stderr } = await runArturo("arturo", installArgs, { cwd })
                     output.append(stdout)
                     output.append(stderr)
+                    return selectedVersion
                 },
             )
+            if (pin !== undefined && typeof installedVersion === "string") {
+                if (!await pinInstalledVersion(pin, name, installedVersion)) {
+                    void vscode.window.showWarningMessage(
+                        "ArtSP could not pin the import. Check that the package is installed and retry from the current document.",
+                    )
+                }
+            }
             if (client?.isRunning()) await client.sendNotification("artsp/packagesChanged")
         } catch (error) {
             output.appendLine(String(error))
